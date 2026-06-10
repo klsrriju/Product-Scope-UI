@@ -102,15 +102,19 @@ function PillNav({ active, setActive, phase, setPhase, onSignIn }) {
       className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2.5rem)] max-w-6xl"
       data-testid="pill-nav"
     >
-      <div className="pill-nav rounded-full pl-6 pr-2 py-2 flex items-center justify-between gap-3">
-        <button onClick={() => navigate("/")} className="flex items-center gap-2 shrink-0" data-testid="nav-logo">
+      <div className="pill-nav rounded-full pl-3 pr-2 py-2 flex items-center justify-between gap-3">
+        <button onClick={() => navigate("/")} className="flex items-center gap-2 shrink-0 pl-2" data-testid="nav-logo">
           <span className="font-display text-2xl font-black tracking-tight">
             Prod<span className={phase === "hackathon" ? "bg-gradient-to-r from-[#FF1744] to-[#FF8A3D] bg-clip-text text-transparent" : "bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent"}>Scope</span>
           </span>
           <span className={`${phase === "hackathon" ? "bg-[#FF1744]" : "bg-hotpink"} text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wider`}>AI</span>
         </button>
 
-        <div className="hidden xl:flex items-center gap-1">
+        <div className="hidden md:block">
+          <PhaseToggle phase={phase} onChange={setPhase} />
+        </div>
+
+        <div className="hidden xl:flex items-center gap-1 ml-auto">
           {NAV.map((n) => (
             <button
               key={n.id}
@@ -125,10 +129,6 @@ function PillNav({ active, setActive, phase, setPhase, onSignIn }) {
               {n.label}
             </button>
           ))}
-        </div>
-
-        <div className="hidden md:block">
-          <PhaseToggle phase={phase} onChange={setPhase} />
         </div>
 
         <button
