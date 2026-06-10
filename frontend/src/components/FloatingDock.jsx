@@ -16,7 +16,7 @@ const ICONS = {
   launch: Rocket,
 };
 
-function DockIcon({ id, label, active, onClick, mouseX }) {
+function DockIcon({ id, label, active, onClick, mouseX, phase }) {
   const ref = useRef(null);
   const distance = useTransform(mouseX, (val) => {
     const r = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
@@ -25,6 +25,10 @@ function DockIcon({ id, label, active, onClick, mouseX }) {
   const scaleRaw = useTransform(distance, [-140, 0, 140], [1, 1.35, 1]);
   const scale = useSpring(scaleRaw, { stiffness: 220, damping: 18 });
   const Icon = ICONS[id] ?? Compass;
+  const isHack = phase === "hackathon";
+  const activeBg = isHack ? "bg-[#FF1744]" : "bg-violet";
+  const activeShadow = isHack ? "shadow-[0_8px_24px_rgba(255,23,68,0.5)]" : "shadow-[0_8px_24px_rgba(109,93,251,0.45)]";
+  const dotColor = isHack ? "#FF1744" : "#6D5DFB";
 
   return (
     <motion.button
@@ -34,22 +38,21 @@ function DockIcon({ id, label, active, onClick, mouseX }) {
       whileTap={{ scale: 0.92 }}
       data-testid={`dock-${id}`}
       className={`relative h-12 w-12 rounded-2xl flex items-center justify-center transition-colors ${
-        active
-          ? "bg-violet text-white shadow-[0_8px_24px_rgba(109,93,251,0.45)]"
-          : "bg-white/5 text-white/80 hover:bg-white/10"
+        active ? `${activeBg} text-white ${activeShadow}` : "bg-white/5 text-white/80 hover:bg-white/10"
       }`}
       aria-label={label}
     >
       <Icon size={18} strokeWidth={1.6} />
-      {active && <span className="absolute -bottom-2 h-1 w-1 rounded-full bg-violet shadow-[0_0_8px_#6D5DFB]" />}
-      <span className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-full bg-surface2 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/70 opacity-0 group-hover:opacity-100 transition" />
+      {active && <span className="absolute -bottom-2 h-1 w-1 rounded-full" style={{ background: dotColor, boxShadow: `0 0 8px ${dotColor}` }} />}
     </motion.button>
   );
 }
 
-export default function FloatingDock({ modules, active, onSelect }) {
+export default function FloatingDock({ modules, active, onSelect, phase = "startup" }) {
   const mouseX = useMotionValue(Infinity);
   const navigate = useNavigate();
+  const isHack = phase === "hackathon";
+  const accent = isHack ? "#FF1744" : "#6D5DFB";
 
   return (
     <div
@@ -66,7 +69,7 @@ export default function FloatingDock({ modules, active, onSelect }) {
           className="h-12 px-3 rounded-2xl flex items-center gap-2 text-white/70 hover:text-white hover:bg-white/5"
           data-testid="dock-home"
         >
-          <span className="inline-block h-2 w-2 rounded-full bg-violet shadow-[0_0_10px_#6D5DFB]" />
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: accent, boxShadow: `0 0 10px ${accent}` }} />
           <span className="mono-label text-white/70">Prodscope</span>
         </button>
         <span className="h-8 w-px bg-white/10 mx-1" />
@@ -78,11 +81,12 @@ export default function FloatingDock({ modules, active, onSelect }) {
             active={active === m.id}
             onClick={() => onSelect(m.id)}
             mouseX={mouseX}
+            phase={phase}
           />
         ))}
         <span className="h-8 w-px bg-white/10 mx-1" />
         <div className="h-12 px-3 rounded-2xl flex items-center gap-2 text-white/60">
-          <span className="dot" />
+          <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: accent, boxShadow: `0 0 10px ${accent}` }} />
           <span className="mono-label">Live</span>
         </div>
       </motion.div>

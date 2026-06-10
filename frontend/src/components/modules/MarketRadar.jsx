@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import ModuleShell from "@/components/ModuleShell";
 import { COMPETITORS } from "@/lib/mockData";
 
-export default function MarketRadar() {
+export default function MarketRadar({ phase }) {
   const [active, setActive] = useState(COMPETITORS[2]);
   const R = 260;
 
@@ -13,6 +13,7 @@ export default function MarketRadar() {
       title="Competitors as signals, not rows."
       description="A live sweep of the market terrain. Closer to the center means higher threat to your wedge."
       testId="module-radar"
+      phase={phase}
     >
       <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 items-center">
         <div className="relative h-[600px] flex items-center justify-center" data-testid="radar-canvas">

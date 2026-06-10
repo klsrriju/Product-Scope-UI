@@ -4,7 +4,7 @@ import ModuleShell from "@/components/ModuleShell";
 import { SIMULATION_FRAMES } from "@/lib/mockData";
 import { Play, Pause } from "lucide-react";
 
-export default function SimulationChamber() {
+export default function SimulationChamber({ phase }) {
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
 
@@ -32,6 +32,7 @@ export default function SimulationChamber() {
       title="Observe a living market for the next 36 weeks."
       description="Particle ecosystem simulating launch, adoption, retention, and competitive response."
       testId="module-simulation"
+      phase={phase}
     >
       <div className="relative h-[460px] glass-strong rounded-3xl overflow-hidden">
         {/* ambient field */}

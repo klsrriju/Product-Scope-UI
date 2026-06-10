@@ -10,7 +10,7 @@ const TYPE_COLOR = {
   opportunity: "#6D5DFB",
 };
 
-export default function IntelligenceFeed() {
+export default function IntelligenceFeed({ phase = "startup" }) {
   return (
     <aside
       data-testid="intelligence-feed"

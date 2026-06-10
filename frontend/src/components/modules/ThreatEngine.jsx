@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import ModuleShell from "@/components/ModuleShell";
 import { THREATS, OPPORTUNITIES } from "@/lib/mockData";
 
-export default function ThreatEngine() {
+export default function ThreatEngine({ phase }) {
   const [hover, setHover] = useState(null);
 
   const nodes = useMemo(() => {
@@ -24,6 +24,7 @@ export default function ThreatEngine() {
       title="A live cause-and-effect network."
       description="Red shapes risk. Blue shapes upside. Links are how one moves the other."
       testId="module-threats"
+      phase={phase}
     >
       <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-10">
         <div className="relative h-[560px] glass rounded-3xl overflow-hidden" data-testid="threat-canvas">

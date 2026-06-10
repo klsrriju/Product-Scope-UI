@@ -27,7 +27,7 @@ function PersonaAvatar({ hue, size = 96 }) {
   );
 }
 
-export default function PersonaLab() {
+export default function PersonaLab({ phase }) {
   const [active, setActive] = useState(PERSONAS[0]);
   const [interview, setInterview] = useState(false);
 
@@ -37,6 +37,7 @@ export default function PersonaLab() {
       title="Synthetic humans you can interview."
       description="Three digital twins of your highest-intent users. Pick one. Ask anything."
       testId="module-personas"
+      phase={phase}
     >
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-10">
         <div className="space-y-4">

@@ -15,7 +15,7 @@ const RING = [
   { id: "launch", angle: 222, label: "Launch" },
 ];
 
-export default function OverviewMap({ onNavigate }) {
+export default function OverviewMap({ onNavigate, phase }) {
   const navigate = useNavigate();
   const go = (id) => {
     onNavigate?.(id);
@@ -30,6 +30,7 @@ export default function OverviewMap({ onNavigate }) {
       title="Your living startup intelligence graph."
       description="Every node is a research environment. Hover to feel the signal. Click to enter."
       testId="module-overview"
+      phase={phase}
     >
       <div className="relative w-full min-h-[640px] flex items-center justify-center mt-4">
         {/* Concentric rings */}

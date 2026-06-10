@@ -1,6 +1,6 @@
 // "Phase Journey" connector section — shows Hackathon → MVP → Startup with animated path
 import { motion } from "framer-motion";
-import { Zap, Wrench, Rocket } from "lucide-react";
+import { Zap, Wrench, Rocket, ArrowRight } from "lucide-react";
 
 const STEPS = [
   { id: "hackathon", label: "Hackathon", sub: "48 hours · ship the idea", icon: Zap, color: "#FF1744", glow: "rgba(255,23,68,0.45)" },
@@ -9,21 +9,38 @@ const STEPS = [
 ];
 
 export default function PhaseJourney({ phase, onPhaseChange }) {
+  const isHack = phase === "hackathon";
+  const accentText = isHack ? "text-[#FF1744]" : "text-lime";
+  const scribbleCls = isHack ? "underline-scribble scribble-red" : "underline-scribble";
+
   return (
     <section className="relative py-24 md:py-32" data-testid="phase-journey">
       {/* ambient blobs */}
-      <div className="blob blob-pink h-[320px] w-[320px]" style={{ top: "10%", left: "10%", opacity: 0.35 }} />
-      <div className="blob blob-purple h-[420px] w-[420px]" style={{ top: "20%", right: "5%", opacity: 0.4 }} />
+      {isHack ? (
+        <>
+          <div className="blob blob-red h-[420px] w-[420px]" style={{ top: "10%", left: "10%", opacity: 0.4 }} />
+          <div className="blob blob-orange h-[380px] w-[380px]" style={{ top: "20%", right: "5%", opacity: 0.35 }} />
+        </>
+      ) : (
+        <>
+          <div className="blob blob-pink h-[320px] w-[320px]" style={{ top: "10%", left: "10%", opacity: 0.35 }} />
+          <div className="blob blob-purple h-[420px] w-[420px]" style={{ top: "20%", right: "5%", opacity: 0.4 }} />
+        </>
+      )}
 
       <div className="relative max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 glass rounded-full px-3 py-1.5">
-            <span className="h-6 w-6 rounded-full grid place-items-center bg-lime text-[10px] font-bold text-[#070914]">∞</span>
+            <span className="h-6 w-6 rounded-full grid place-items-center text-[10px] font-bold"
+              style={{ background: isHack ? "#FF1744" : "#D9FF50", color: isHack ? "#fff" : "#070914" }}>∞</span>
             <span className="mono-label text-white">YOUR JOURNEY</span>
           </div>
           <h2 className="font-display text-5xl md:text-7xl font-black tracking-[-0.04em] leading-[0.95] mt-6">
-            From a wild idea<br />
-            to a <span className="text-lime underline-scribble">funded startup.</span>
+            {isHack ? (
+              <>Ship in 48 hours,<br />then <span className={`${accentText} ${scribbleCls}`}>scale forever.</span></>
+            ) : (
+              <>From a wild idea<br />to a <span className={`${accentText} ${scribbleCls}`}>funded startup.</span></>
+            )}
           </h2>
           <p className="mt-6 text-white/65 text-lg max-w-2xl mx-auto">
             ProdScope adapts to where you are. Switch modes anytime — the intelligence follows.
@@ -38,7 +55,7 @@ export default function PhaseJourney({ phase, onPhaseChange }) {
               <linearGradient id="journeyLine" x1="0" x2="1">
                 <stop offset="0%" stopColor="#FF1744" />
                 <stop offset="50%" stopColor="#FF8A3D" />
-                <stop offset="100%" stopColor="#D9FF50" />
+                <stop offset="100%" stopColor={isHack ? "#FF1744" : "#D9FF50"} />
               </linearGradient>
             </defs>
             <motion.path
@@ -68,17 +85,16 @@ export default function PhaseJourney({ phase, onPhaseChange }) {
               const isActive = (phase === "hackathon" && i === 0) || (phase === "startup" && i === 2);
               const clickable = s.id !== "mvp";
               return (
-                <motion.button
+                <motion.div
                   key={s.id}
-                  onClick={() => clickable && onPhaseChange(s.id)}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.15 }}
-                  whileHover={clickable ? { y: -8 } : {}}
+                  whileHover={clickable ? { y: -6, scale: 1.01 } : {}}
                   className={`relative text-left p-8 rounded-3xl glass overflow-hidden transition ${
                     isActive ? "border-white/30" : "hover:border-white/15"
-                  } ${!clickable ? "cursor-default" : ""}`}
+                  }`}
                   data-testid={`journey-${s.id}`}
                 >
                   {isActive && (
@@ -109,20 +125,33 @@ export default function PhaseJourney({ phase, onPhaseChange }) {
                   <h3 className="font-display text-3xl font-black tracking-tight">{s.label}</h3>
                   <p className="text-sm text-white/60 mt-2">{s.sub}</p>
 
-                  {/* status pill */}
-                  <div className="mt-6 flex items-center gap-2">
+                  {/* action — explicit activate button */}
+                  <div className="mt-6">
                     {isActive ? (
-                      <>
+                      <div className="inline-flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full" style={{ background: s.color, boxShadow: `0 0 12px ${s.color}` }} />
-                        <span className="text-xs font-semibold" style={{ color: s.color }}>You are here</span>
-                      </>
+                        <span className="text-xs font-semibold" style={{ color: s.color }}>You are in this phase</span>
+                      </div>
                     ) : clickable ? (
-                      <span className="text-xs text-white/40">Click to switch</span>
+                      <motion.button
+                        onClick={() => onPhaseChange(s.id)}
+                        whileTap={{ scale: 0.94 }}
+                        className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition"
+                        style={{
+                          background: `linear-gradient(135deg, ${s.color}, ${s.color}88)`,
+                          color: s.id === "startup" ? "#070914" : "#fff",
+                          boxShadow: `0 8px 22px ${s.glow}`,
+                        }}
+                        data-testid={`journey-activate-${s.id}`}
+                      >
+                        Activate {s.label} mode
+                        <ArrowRight size={12} />
+                      </motion.button>
                     ) : (
                       <span className="text-xs text-white/40">Bridge phase</span>
                     )}
                   </div>
-                </motion.button>
+                </motion.div>
               );
             })}
           </div>

@@ -3,13 +3,14 @@ import { LAUNCH_PLAN } from "@/lib/mockData";
 import { motion } from "framer-motion";
 import { Check, Rocket } from "lucide-react";
 
-export default function LaunchCenter() {
+export default function LaunchCenter({ phase }) {
   return (
     <ModuleShell
       eyebrow="08 / Launch Command"
       title="Mission control for your go-to-market."
       description="Strategy, pricing, sequencing, and roadmap — generated from every signal we've gathered."
       testId="module-launch"
+      phase={phase}
     >
       {/* Recommendations */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-8 mb-14">

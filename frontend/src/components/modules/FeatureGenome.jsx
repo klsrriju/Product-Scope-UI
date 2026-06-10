@@ -8,13 +8,14 @@ const TIERS = {
   gap: { color: "#00C2FF", label: "Market gap" },
 };
 
-export default function FeatureGenome() {
+export default function FeatureGenome({ phase }) {
   return (
     <ModuleShell
       eyebrow="04 / Feature Genome"
       title="Decode what makes your product native."
       description="Every feature becomes a base pair. Gaps are unclaimed territory."
       testId="module-genome"
+      phase={phase}
     >
       <div className="flex gap-3 mb-8">
         {Object.entries(TIERS).map(([k, v]) => (

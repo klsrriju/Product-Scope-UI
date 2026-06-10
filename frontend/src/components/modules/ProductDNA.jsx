@@ -3,13 +3,14 @@ import IntelligenceCore from "@/components/IntelligenceCore";
 import { PRODUCT_DNA } from "@/lib/mockData";
 import { motion } from "framer-motion";
 
-export default function ProductDNAModule() {
+export default function ProductDNAModule({ phase }) {
   return (
     <ModuleShell
       eyebrow="02 / Product DNA"
       title="The genetic code of your startup."
       description="A living identity that compounds with every research signal we collect."
       testId="module-dna"
+      phase={phase}
     >
       <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
         <div className="space-y-8">

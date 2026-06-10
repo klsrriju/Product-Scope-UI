@@ -13,14 +13,16 @@ import IntelNetwork from "@/components/landing/IntelNetwork";
 import IntelligenceCore from "@/components/IntelligenceCore";
 import PhaseToggle from "@/components/landing/PhaseToggle";
 import PhaseJourney from "@/components/landing/PhaseJourney";
+import SignInModal from "@/components/landing/SignInModal";
+import PhaseTransition from "@/components/landing/PhaseTransition";
 
 const NAV = [
-  { id: "home", label: "Home" },
-  { id: "features", label: "Features" },
-  { id: "how", label: "How it Works" },
-  { id: "use-cases", label: "Use Cases" },
-  { id: "pricing", label: "Pricing" },
-  { id: "about", label: "About" },
+  { id: "home", label: "Home", target: "hero" },
+  { id: "features", label: "Features", target: "section-landing" },
+  { id: "how", label: "How it Works", target: "phase-journey" },
+  { id: "use-cases", label: "Use Cases", target: "section-personas" },
+  { id: "pricing", label: "Pricing", target: "pricing" },
+  { id: "about", label: "About", target: "final-cta" },
 ];
 
 const PHASE_COPY = {
@@ -85,8 +87,13 @@ const PRICING = [
   },
 ];
 
-function PillNav({ active, setActive, phase, setPhase }) {
+function PillNav({ active, setActive, phase, setPhase, onSignIn }) {
   const navigate = useNavigate();
+  const scrollTo = (target, id) => {
+    setActive(id);
+    const el = document.querySelector(`[data-testid="${target}"]`) || document.getElementById(target);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   return (
     <motion.nav
       initial={{ y: -20, opacity: 0 }}
@@ -95,7 +102,7 @@ function PillNav({ active, setActive, phase, setPhase }) {
       className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2.5rem)] max-w-6xl"
       data-testid="pill-nav"
     >
-      <div className="pill-nav rounded-full pl-6 pr-2 py-2 flex items-center justify-between gap-4">
+      <div className="pill-nav rounded-full pl-6 pr-2 py-2 flex items-center justify-between gap-3">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 shrink-0" data-testid="nav-logo">
           <span className="font-display text-2xl font-black tracking-tight">
             Prod<span className={phase === "hackathon" ? "bg-gradient-to-r from-[#FF1744] to-[#FF8A3D] bg-clip-text text-transparent" : "bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent"}>Scope</span>
@@ -107,7 +114,7 @@ function PillNav({ active, setActive, phase, setPhase }) {
           {NAV.map((n) => (
             <button
               key={n.id}
-              onClick={() => setActive(n.id)}
+              onClick={() => scrollTo(n.target, n.id)}
               className={`px-3.5 py-2 rounded-full text-sm transition-all ${
                 active === n.id
                   ? (phase === "hackathon" ? "bg-[#FF1744] text-white shadow-[0_4px_16px_rgba(255,23,68,0.5)]" : "bg-violet text-white shadow-[0_4px_16px_rgba(109,93,251,0.45)]")
@@ -123,6 +130,14 @@ function PillNav({ active, setActive, phase, setPhase }) {
         <div className="hidden md:block">
           <PhaseToggle phase={phase} onChange={setPhase} />
         </div>
+
+        <button
+          onClick={onSignIn}
+          className="hidden sm:inline-flex px-4 py-2 rounded-full text-sm text-white/80 hover:text-white hover:bg-white/5 transition"
+          data-testid="nav-signin"
+        >
+          Sign in
+        </button>
 
         <button
           onClick={() => navigate("/command")}
@@ -154,10 +169,20 @@ function SectionBadge({ num, label, color = "#D9FF50" }) {
 export default function Landing() {
   const navigate = useNavigate();
   const [active, setActive] = useState("home");
-  const [phase, setPhase] = useState("startup");
+  const [phase, setPhaseRaw] = useState(() => localStorage.getItem("prodscope-phase") || "startup");
+  const [transition, setTransition] = useState(0);
+  const [signInOpen, setSignInOpen] = useState(false);
   const copy = PHASE_COPY[phase];
   const LOGOS = phase === "hackathon" ? HACK_LOGOS : STARTUP_LOGOS;
   const SparkIcon = copy.sparkIcon;
+
+  // Persist phase + fire transition burst
+  const setPhase = (newPhase) => {
+    if (newPhase === phase) return;
+    setPhaseRaw(newPhase);
+    localStorage.setItem("prodscope-phase", newPhase);
+    setTransition((t) => t + 1);
+  };
 
   // Mouse parallax for hero
   const mx = useMotionValue(0);
@@ -186,7 +211,9 @@ export default function Landing() {
       data-testid="landing-root"
       data-phase={phase}
     >
-      <PillNav active={active} setActive={setActive} phase={phase} setPhase={setPhase} />
+      <PhaseTransition trigger={transition} phase={phase} />
+      <SignInModal open={signInOpen} onClose={() => setSignInOpen(false)} phase={phase} />
+      <PillNav active={active} setActive={setActive} phase={phase} setPhase={setPhase} onSignIn={() => setSignInOpen(true)} />
 
       {/* =========================================================================
           HERO
