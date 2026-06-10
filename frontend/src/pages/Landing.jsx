@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowRight, Sparkles, Check, Star, User,
+  ArrowRight, Sparkles, Check, Star, User, Zap, Rocket,
 } from "lucide-react";
 import DashboardMockup from "@/components/landing/DashboardMockup";
 import DNAHelix from "@/components/landing/DNAHelix";
@@ -11,6 +11,8 @@ import RocketLaunch from "@/components/landing/RocketLaunch";
 import PlanetP from "@/components/landing/PlanetP";
 import IntelNetwork from "@/components/landing/IntelNetwork";
 import IntelligenceCore from "@/components/IntelligenceCore";
+import PhaseToggle from "@/components/landing/PhaseToggle";
+import PhaseJourney from "@/components/landing/PhaseJourney";
 
 const NAV = [
   { id: "home", label: "Home" },
@@ -21,7 +23,49 @@ const NAV = [
   { id: "about", label: "About" },
 ];
 
-const LOGOS = ["Google", "Y Combinator", "Microsoft", "Zapier", "Notion"];
+const PHASE_COPY = {
+  startup: {
+    badge: "AI-Powered Startup Intelligence",
+    badgeIcon: "✨",
+    h1Top: "Understand",
+    h1Mid: "Markets.",
+    h1Accent: "Build",
+    h1Bot: "What Wins.",
+    desc: "ProdScope AI is your startup\u2019s intelligence operating system. We research, analyze, simulate, and predict — so you can build smarter, faster, and ahead of the curve.",
+    cta: "Create Your Intelligence Profile",
+    note: "It\u2019s Free\nto Start!",
+    accent: "#D9FF50",
+    accentText: "text-lime",
+    accentBgClass: "btn-primary",
+    chipBorder: "border-lime/60",
+    chipText: "text-lime",
+    sparkIcon: Sparkles,
+    journeyHeadlinePrefix: "Scale with conviction.",
+    moduleEmojis: { dna: "🧬", radar: "🛰️", genome: "🧪", personas: "🧑‍💼", simulation: "📈", threats: "🛡️", launch: "🚀", continuous: "📡" },
+  },
+  hackathon: {
+    badge: "48 Hours · Hackathon Mode",
+    badgeIcon: "⚡",
+    h1Top: "Skip the",
+    h1Mid: "Research.",
+    h1Accent: "Ship",
+    h1Bot: "What Wins.",
+    desc: "Hackathon mode runs every research pass at 10x speed. Get your startup DNA, market radar, and a 48-hour build roadmap in under 60 seconds.",
+    cta: "Start the 48-Hour Sprint",
+    note: "Ready in\n60 seconds.",
+    accent: "#FF1744",
+    accentText: "text-[#FF1744]",
+    accentBgClass: "btn-hack",
+    chipBorder: "border-[#FF1744]/60",
+    chipText: "text-[#FF1744]",
+    sparkIcon: Zap,
+    journeyHeadlinePrefix: "Ship at hackathon speed.",
+    moduleEmojis: { dna: "💥", radar: "🎯", genome: "⚙️", personas: "🔥", simulation: "⚡", threats: "💀", launch: "🚀", continuous: "⏱️" },
+  },
+};
+
+const HACK_LOGOS = ["TechCrunch Disrupt", "ETHGlobal", "MLH", "AngelHack", "PennApps"];
+const STARTUP_LOGOS = ["Google", "Y Combinator", "Microsoft", "Zapier", "Notion"];
 
 const PRICING = [
   {
@@ -41,7 +85,7 @@ const PRICING = [
   },
 ];
 
-function PillNav({ active, setActive }) {
+function PillNav({ active, setActive, phase, setPhase }) {
   const navigate = useNavigate();
   return (
     <motion.nav
@@ -54,19 +98,19 @@ function PillNav({ active, setActive }) {
       <div className="pill-nav rounded-full pl-6 pr-2 py-2 flex items-center justify-between gap-4">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 shrink-0" data-testid="nav-logo">
           <span className="font-display text-2xl font-black tracking-tight">
-            Prod<span className="bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent">Scope</span>
+            Prod<span className={phase === "hackathon" ? "bg-gradient-to-r from-[#FF1744] to-[#FF8A3D] bg-clip-text text-transparent" : "bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent"}>Scope</span>
           </span>
-          <span className="bg-hotpink text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wider">AI</span>
+          <span className={`${phase === "hackathon" ? "bg-[#FF1744]" : "bg-hotpink"} text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wider`}>AI</span>
         </button>
 
-        <div className="hidden lg:flex items-center gap-1">
+        <div className="hidden xl:flex items-center gap-1">
           {NAV.map((n) => (
             <button
               key={n.id}
               onClick={() => setActive(n.id)}
-              className={`px-4 py-2 rounded-full text-sm transition-all ${
+              className={`px-3.5 py-2 rounded-full text-sm transition-all ${
                 active === n.id
-                  ? "bg-violet text-white shadow-[0_4px_16px_rgba(109,93,251,0.45)]"
+                  ? (phase === "hackathon" ? "bg-[#FF1744] text-white shadow-[0_4px_16px_rgba(255,23,68,0.5)]" : "bg-violet text-white shadow-[0_4px_16px_rgba(109,93,251,0.45)]")
                   : "text-white/70 hover:text-white hover:bg-white/5"
               }`}
               data-testid={`nav-${n.id}`}
@@ -76,12 +120,16 @@ function PillNav({ active, setActive }) {
           ))}
         </div>
 
+        <div className="hidden md:block">
+          <PhaseToggle phase={phase} onChange={setPhase} />
+        </div>
+
         <button
           onClick={() => navigate("/command")}
-          className="btn-primary !py-2.5 !px-5 text-sm"
+          className={`${phase === "hackathon" ? "btn-hack" : "btn-primary"} !py-2.5 !px-5 text-sm`}
           data-testid="nav-cta"
         >
-          Get Started
+          {phase === "hackathon" ? "Start Sprint" : "Get Started"}
           <ArrowRight size={14} />
         </button>
       </div>
@@ -106,78 +154,123 @@ function SectionBadge({ num, label, color = "#D9FF50" }) {
 export default function Landing() {
   const navigate = useNavigate();
   const [active, setActive] = useState("home");
+  const [phase, setPhase] = useState("startup");
+  const copy = PHASE_COPY[phase];
+  const LOGOS = phase === "hackathon" ? HACK_LOGOS : STARTUP_LOGOS;
+  const SparkIcon = copy.sparkIcon;
 
-  useEffect(() => { document.title = "ProdScope AI — Understand Markets. Build What Wins."; }, []);
+  // Mouse parallax for hero
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const px1 = useSpring(useTransform(mx, [0, 1], [-25, 25]), { stiffness: 60, damping: 18 });
+  const py1 = useSpring(useTransform(my, [0, 1], [-15, 15]), { stiffness: 60, damping: 18 });
+  const px2 = useSpring(useTransform(mx, [0, 1], [20, -20]), { stiffness: 50, damping: 20 });
+  const py2 = useSpring(useTransform(my, [0, 1], [10, -10]), { stiffness: 50, damping: 20 });
+
+  useEffect(() => {
+    document.title = phase === "hackathon"
+      ? "ProdScope AI — 48-Hour Hackathon Mode"
+      : "ProdScope AI — Understand Markets. Build What Wins.";
+  }, [phase]);
+
+  const handleMouse = (e) => {
+    const w = window.innerWidth, h = window.innerHeight;
+    mx.set(e.clientX / w);
+    my.set(e.clientY / h);
+  };
 
   return (
-    <main className="relative min-h-screen bg-void text-white overflow-x-hidden">
-      <PillNav active={active} setActive={setActive} />
+    <main
+      className={`relative min-h-screen text-white overflow-x-hidden transition-colors duration-700 ${phase === "hackathon" ? "theme-hack" : "bg-void"}`}
+      onMouseMove={handleMouse}
+      data-testid="landing-root"
+      data-phase={phase}
+    >
+      <PillNav active={active} setActive={setActive} phase={phase} setPhase={setPhase} />
 
       {/* =========================================================================
           HERO
       ========================================================================== */}
       <section id="hero" className="relative pt-32 pb-24 md:pt-36 md:pb-28">
-        {/* blobs */}
-        <div className="blob blob-blue h-[600px] w-[600px]" style={{ top: "10%", left: "-15%" }} />
-        <div className="blob blob-pink h-[280px] w-[280px]" style={{ top: "8%", right: "8%", opacity: 0.7 }} />
-        <div className="blob blob-purple h-[420px] w-[420px]" style={{ top: "35%", right: "-10%" }} />
-        <div className="blob blob-cyan h-[200px] w-[200px]" style={{ bottom: "10%", left: "42%", opacity: 0.65 }} />
+        {/* parallax blobs */}
+        {phase === "startup" ? (
+          <>
+            <motion.div style={{ x: px1, y: py1 }} className="blob blob-blue h-[600px] w-[600px]" data-anim="blob1" />
+            <motion.div style={{ x: px2, y: py2, top: "8%", right: "8%", opacity: 0.7 }} className="blob blob-pink h-[280px] w-[280px]" data-anim="blob2" />
+            <div className="blob blob-purple h-[420px] w-[420px]" style={{ top: "35%", right: "-10%" }} />
+            <div className="blob blob-cyan h-[200px] w-[200px]" style={{ bottom: "10%", left: "42%", opacity: 0.65 }} />
+          </>
+        ) : (
+          <>
+            <motion.div style={{ x: px1, y: py1 }} className="blob blob-red h-[600px] w-[600px]" data-anim="blob1" />
+            <motion.div style={{ x: px2, y: py2, top: "8%", right: "8%", opacity: 0.6 }} className="blob blob-orange h-[280px] w-[280px]" data-anim="blob2" />
+            <div className="blob blob-red h-[420px] w-[420px]" style={{ top: "35%", right: "-10%", opacity: 0.4 }} />
+          </>
+        )}
+        {/* hero blob layout positions for first blob */}
+        <style>{`[data-anim="blob1"] { top: 10%; left: -15%; }`}</style>
 
         <div className="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1.05fr_1.1fr] gap-12 items-center">
           <div>
             <motion.div
+              key={`badge-${phase}`}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 rounded-full border border-lime/60 px-4 py-2 mb-8"
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 mb-8 ${copy.chipBorder}`}
               data-testid="hero-badge"
             >
-              <Sparkles size={14} className="text-lime" />
-              <span className="text-xs font-bold tracking-[0.18em] uppercase text-lime">AI-Powered Startup Intelligence</span>
+              <SparkIcon size={14} className={copy.accentText} />
+              <span className={`text-xs font-bold tracking-[0.18em] uppercase ${copy.accentText}`}>{copy.badge}</span>
             </motion.div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
+              key={`h1-${phase}`}
+              initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ duration: 0.8 }}
               className="font-display font-black tracking-[-0.04em] leading-[0.92] text-[3.4rem] sm:text-[4.2rem] md:text-[5rem] lg:text-[5.6rem]"
               data-testid="hero-headline"
             >
-              Understand<br />
-              Markets.<br />
-              <span className="text-hotpink underline-scribble">Build</span><br />
-              What Wins.
+              {copy.h1Top}<br />
+              {copy.h1Mid}<br />
+              <span className={`${phase === "hackathon" ? "text-[#FF1744] underline-scribble scribble-red" : "text-hotpink underline-scribble"}`}>
+                {copy.h1Accent}
+              </span><br />
+              {copy.h1Bot}
             </motion.h1>
 
             <motion.p
+              key={`desc-${phase}`}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.7 }}
               className="mt-8 text-base md:text-lg text-white/65 max-w-xl leading-relaxed"
             >
-              ProdScope AI is your startup&apos;s intelligence operating system. We research, analyze, simulate, and predict — so you can build smarter, faster, and ahead of the curve.
+              {copy.desc}
             </motion.p>
 
             <motion.div
+              key={`cta-${phase}`}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.7 }}
               className="mt-10 flex items-center gap-6 flex-wrap"
             >
-              <button onClick={() => navigate("/command")} className="btn-primary" data-testid="hero-cta-primary">
-                Create Your Intelligence Profile
+              <button onClick={() => navigate("/command")} className={copy.accentBgClass} data-testid="hero-cta-primary">
+                {copy.cta}
                 <ArrowRight size={16} />
               </button>
               <div className="flex items-center gap-3">
-                <svg viewBox="0 0 60 40" width="50" height="34" className="text-lime">
+                <svg viewBox="0 0 60 40" width="50" height="34" style={{ color: copy.accent }}>
                   <path d="M 4 10 Q 20 25 40 20 T 56 30 M 56 30 L 48 24 M 56 30 L 50 36" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
                 </svg>
-                <span className="handwriting text-lg">It&apos;s Free<br />to Start!</span>
+                <span className="handwriting text-lg whitespace-pre-line" style={{ color: copy.accent }}>{copy.note}</span>
               </div>
             </motion.div>
 
             <div className="mt-16">
-              <div className="mono-label mb-4 text-white/40">Trusted by builders from</div>
+              <div className="mono-label mb-4 text-white/40">{phase === "hackathon" ? "Battle-tested at" : "Trusted by builders from"}</div>
               <div className="flex items-center gap-8 flex-wrap text-white/40 text-sm">
                 {LOGOS.map((l) => (
                   <span key={l} className="font-display font-bold tracking-tight hover:text-white/80 transition">{l}</span>
@@ -186,30 +279,45 @@ export default function Landing() {
             </div>
           </div>
 
-          <div className="relative">
-            <DashboardMockup />
-          </div>
+          <motion.div
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            className="relative"
+          >
+            <DashboardMockup phase={phase} />
+          </motion.div>
         </div>
       </section>
+
+      {/* Phase Journey */}
+      <PhaseJourney phase={phase} onPhaseChange={setPhase} />
+
 
       {/* =========================================================================
           ORIGINAL "Build Less. Know More."  (Module 1 — Landing Echo)
       ========================================================================== */}
       <ModuleSection
         num="01"
-        chip="LANDING PAGE"
-        chipColor="#D9FF50"
-        title={<>Build Less.<br /><span className="text-hotpink underline-scribble">Know More.</span></>}
+        chip={`${copy.moduleEmojis.dna ? "" : ""}LANDING PAGE`}
+        chipColor={copy.accent}
+        title={<>Build Less.<br /><span className={phase === "hackathon" ? "text-hack underline-scribble scribble-red" : "text-hotpink underline-scribble"}>Know More.</span></>}
         body="Your startup deserves an intelligence team before it deserves code."
         cta="Create Intelligence Profile"
+        ctaClass={copy.accentBgClass}
         onCta={() => navigate("/command")}
         visual={
-          <div className="relative h-[460px] w-full flex items-center justify-center">
+          <motion.div
+            animate={{ rotateZ: [0, 4, 0, -4, 0] }}
+            transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+            className="relative h-[460px] w-full flex items-center justify-center"
+          >
             <IntelligenceCore size={420} />
-          </div>
+          </motion.div>
         }
         blobs={["blue-l", "pink-r"]}
         testId="section-landing"
+        phase={phase}
+        emoji={copy.moduleEmojis.dna}
       />
 
       {/* =========================================================================
@@ -240,6 +348,9 @@ export default function Landing() {
         blobs={["purple-r"]}
         testId="section-dna"
         reverse
+        phase={phase}
+        emoji={copy.moduleEmojis.dna}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
@@ -256,6 +367,9 @@ export default function Landing() {
         visual={<MarketRadarVisual />}
         blobs={["blue-l", "purple-r"]}
         testId="section-radar"
+        phase={phase}
+        emoji={copy.moduleEmojis.radar}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
@@ -288,6 +402,9 @@ export default function Landing() {
         blobs={["purple-l"]}
         testId="section-genome"
         reverse
+        phase={phase}
+        emoji={copy.moduleEmojis.genome}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
@@ -304,6 +421,9 @@ export default function Landing() {
         visual={<PersonaVisual />}
         blobs={["pink-r"]}
         testId="section-personas"
+        phase={phase}
+        emoji={copy.moduleEmojis.personas}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
@@ -338,6 +458,9 @@ export default function Landing() {
         blobs={["blue-l"]}
         testId="section-simulation"
         reverse
+        phase={phase}
+        emoji={copy.moduleEmojis.simulation}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
@@ -354,6 +477,9 @@ export default function Landing() {
         visual={<ThreatRadarVisual />}
         blobs={["pink-l"]}
         testId="section-threats"
+        phase={phase}
+        emoji={copy.moduleEmojis.threats}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
@@ -375,6 +501,9 @@ export default function Landing() {
         blobs={["purple-r"]}
         testId="section-launch"
         reverse
+        phase={phase}
+        emoji={copy.moduleEmojis.launch}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
@@ -395,22 +524,34 @@ export default function Landing() {
         }
         blobs={["purple-l"]}
         testId="section-continuous"
+        phase={phase}
+        emoji={copy.moduleEmojis.continuous}
+        ctaClass={copy.accentBgClass}
       />
 
       {/* =========================================================================
           PRICING
       ========================================================================== */}
       <section id="pricing" className="relative py-24 md:py-32">
-        <div className="blob blob-purple h-[520px] w-[520px]" style={{ top: "5%", right: "-15%" }} />
-        <div className="blob blob-pink h-[280px] w-[280px]" style={{ bottom: "10%", left: "-5%", opacity: 0.4 }} />
+        {phase === "hackathon" ? (
+          <>
+            <div className="blob blob-red h-[520px] w-[520px]" style={{ top: "5%", right: "-15%", opacity: 0.4 }} />
+            <div className="blob blob-orange h-[280px] w-[280px]" style={{ bottom: "10%", left: "-5%", opacity: 0.3 }} />
+          </>
+        ) : (
+          <>
+            <div className="blob blob-purple h-[520px] w-[520px]" style={{ top: "5%", right: "-15%" }} />
+            <div className="blob blob-pink h-[280px] w-[280px]" style={{ bottom: "10%", left: "-5%", opacity: 0.4 }} />
+          </>
+        )}
 
         <div className="relative max-w-7xl mx-auto px-6">
           <div className="text-center mb-14">
-            <SectionBadge num={10} label="PRICING PAGE" color="#D9FF50" />
+            <SectionBadge num={10} label="PRICING PAGE" color={copy.accent} />
             <h2 className="font-display text-5xl md:text-7xl font-black tracking-[-0.04em] leading-[0.95] mt-6">
-              Choose Your<br /><span className="text-violet">Intelligence Team.</span>
+              {phase === "hackathon" ? <>Pick Your<br /><span className="text-[#FF1744]">Sprint Pack.</span></> : <>Choose Your<br /><span className="text-violet">Intelligence Team.</span></>}
             </h2>
-            <p className="mt-5 text-white/60 text-lg">From solo builders to fast-growing startups.</p>
+            <p className="mt-5 text-white/60 text-lg">{phase === "hackathon" ? "Free during the hackathon. Upgrade when you raise." : "From solo builders to fast-growing startups."}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -484,29 +625,45 @@ export default function Landing() {
           FINAL CTA
       ========================================================================== */}
       <section className="relative py-24 md:py-32" id="final-cta">
-        <div className="blob blob-pink h-[300px] w-[300px]" style={{ top: "10%", right: "5%", opacity: 0.5 }} />
-        <div className="blob blob-cyan h-[260px] w-[260px]" style={{ bottom: "5%", left: "5%", opacity: 0.4 }} />
-        <div className="blob blob-purple h-[500px] w-[500px]" style={{ top: "30%", left: "50%", transform: "translateX(-50%)", opacity: 0.5 }} />
+        {phase === "hackathon" ? (
+          <>
+            <div className="blob blob-red h-[400px] w-[400px]" style={{ top: "10%", right: "5%", opacity: 0.5 }} />
+            <div className="blob blob-orange h-[260px] w-[260px]" style={{ bottom: "5%", left: "5%", opacity: 0.4 }} />
+            <div className="blob blob-red h-[500px] w-[500px]" style={{ top: "30%", left: "50%", transform: "translateX(-50%)", opacity: 0.35 }} />
+          </>
+        ) : (
+          <>
+            <div className="blob blob-pink h-[300px] w-[300px]" style={{ top: "10%", right: "5%", opacity: 0.5 }} />
+            <div className="blob blob-cyan h-[260px] w-[260px]" style={{ bottom: "5%", left: "5%", opacity: 0.4 }} />
+            <div className="blob blob-purple h-[500px] w-[500px]" style={{ top: "30%", left: "50%", transform: "translateX(-50%)", opacity: 0.5 }} />
+          </>
+        )}
 
         <div className="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <SectionBadge num={11} label="FINAL CTA" color="#D9FF50" />
+            <SectionBadge num={11} label="FINAL CTA" color={copy.accent} />
             <h2 className="font-display text-5xl md:text-7xl font-black tracking-[-0.04em] leading-[0.95] mt-6">
-              Your Next<br />
-              Startup Deserves<br />
-              <span className="text-hotpink underline-scribble">Better Decisions.</span>
+              {phase === "hackathon" ? (
+                <>Your Next<br />48 Hours Deserve<br /><span className="text-[#FF1744] underline-scribble scribble-red">Better Intel.</span></>
+              ) : (
+                <>Your Next<br />Startup Deserves<br /><span className="text-hotpink underline-scribble">Better Decisions.</span></>
+              )}
             </h2>
             <p className="mt-6 text-white/65 text-lg max-w-lg">
-              Create your intelligence profile and build with confidence.
+              {phase === "hackathon" ? "Spin up your hackathon intelligence in 60 seconds." : "Create your intelligence profile and build with confidence."}
             </p>
-            <button onClick={() => navigate("/command")} className="btn-primary mt-8" data-testid="final-cta">
-              Create Intelligence Profile
+            <button onClick={() => navigate("/command")} className={`${copy.accentBgClass} mt-8`} data-testid="final-cta">
+              {phase === "hackathon" ? "Start the Sprint" : "Create Intelligence Profile"}
               <ArrowRight size={16} />
             </button>
           </div>
-          <div className="relative flex items-center justify-center">
+          <motion.div
+            animate={{ rotateZ: [0, 6, 0, -6, 0] }}
+            transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+            className="relative flex items-center justify-center"
+          >
             <PlanetP size={500} />
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -533,18 +690,24 @@ export default function Landing() {
 /* Reusable subcomponents below                                       */
 /* ------------------------------------------------------------------ */
 
-function ModuleSection({ num, chip, chipColor, title, body, cta, onCta, visual, blobs = [], testId, reverse }) {
+function ModuleSection({ num, chip, chipColor, title, body, cta, ctaClass = "btn-primary", onCta, visual, blobs = [], testId, reverse, phase, emoji }) {
   return (
     <section className="relative py-24 md:py-28" data-testid={testId}>
-      {blobs.includes("blue-l") && <div className="blob blob-blue h-[500px] w-[500px]" style={{ top: "5%", left: "-12%" }} />}
-      {blobs.includes("purple-r") && <div className="blob blob-purple h-[460px] w-[460px]" style={{ top: "10%", right: "-12%" }} />}
-      {blobs.includes("pink-r") && <div className="blob blob-pink h-[300px] w-[300px]" style={{ top: "20%", right: "5%", opacity: 0.5 }} />}
-      {blobs.includes("pink-l") && <div className="blob blob-pink h-[300px] w-[300px]" style={{ top: "20%", left: "5%", opacity: 0.5 }} />}
-      {blobs.includes("purple-l") && <div className="blob blob-purple h-[460px] w-[460px]" style={{ top: "10%", left: "-12%" }} />}
+      {phase !== "hackathon" && blobs.includes("blue-l") && <div className="blob blob-blue h-[500px] w-[500px]" style={{ top: "5%", left: "-12%" }} />}
+      {phase !== "hackathon" && blobs.includes("purple-r") && <div className="blob blob-purple h-[460px] w-[460px]" style={{ top: "10%", right: "-12%" }} />}
+      {phase !== "hackathon" && blobs.includes("pink-r") && <div className="blob blob-pink h-[300px] w-[300px]" style={{ top: "20%", right: "5%", opacity: 0.5 }} />}
+      {phase !== "hackathon" && blobs.includes("pink-l") && <div className="blob blob-pink h-[300px] w-[300px]" style={{ top: "20%", left: "5%", opacity: 0.5 }} />}
+      {phase !== "hackathon" && blobs.includes("purple-l") && <div className="blob blob-purple h-[460px] w-[460px]" style={{ top: "10%", left: "-12%" }} />}
+      {phase === "hackathon" && <div className="blob blob-red h-[460px] w-[460px]" style={{ top: "10%", [blobs[0]?.endsWith("-r") ? "right" : "left"]: "-12%", opacity: 0.35 }} />}
+      {phase === "hackathon" && <div className="blob blob-orange h-[300px] w-[300px]" style={{ top: "30%", [blobs[0]?.endsWith("-r") ? "left" : "right"]: "10%", opacity: 0.25 }} />}
 
       <div className={`relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center ${reverse ? "lg:[&>*:first-child]:order-2" : ""}`}>
         <div>
-          <SectionBadge num={num} label={chip} color={chipColor} />
+          <div className="inline-flex items-center gap-2 glass rounded-full px-3 py-1.5">
+            <span className="h-6 w-6 rounded-full grid place-items-center text-[10px] font-bold"
+              style={{ background: chipColor, color: "#070914" }}>{num}</span>
+            <span className="mono-label text-white">{emoji && <span className="mr-1">{emoji}</span>}{chip}</span>
+          </div>
           <motion.h2
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -554,18 +717,23 @@ function ModuleSection({ num, chip, chipColor, title, body, cta, onCta, visual, 
             {title}
           </motion.h2>
           <p className="mt-6 text-white/65 text-lg max-w-lg">{body}</p>
-          <button onClick={onCta} className="btn-primary mt-8" data-testid={`${testId}-cta`}>
+          <button onClick={onCta} className={`${ctaClass} mt-8`} data-testid={`${testId}-cta`}>
             {cta} <ArrowRight size={16} />
           </button>
         </div>
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          whileInView={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, scale: 0.92, rotateY: -12 }}
+          whileInView={{ opacity: 1, scale: 1, rotateY: 0 }}
           viewport={{ once: true, margin: "-120px" }}
           transition={{ duration: 0.8 }}
-          className="relative"
+          className="relative perspective-1500"
         >
-          {visual}
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          >
+            {visual}
+          </motion.div>
         </motion.div>
       </div>
     </section>

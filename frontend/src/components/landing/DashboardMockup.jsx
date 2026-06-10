@@ -18,7 +18,10 @@ const NODES = [
   { id: "sim", label: "Simulation", sub: "Run new scenario", angle: 90, color: "#00C2FF" },
 ];
 
-export default function DashboardMockup() {
+export default function DashboardMockup({ phase = "startup" }) {
+  const isHack = phase === "hackathon";
+  const accent = isHack ? "#FF1744" : "#6D5DFB";
+  const accentBg = isHack ? "from-[#FF1744] to-[#7A0925]" : "from-violet to-violet/40";
   const R = 130;
   return (
     <div className="perspective-2000 w-full max-w-[640px] mx-auto" data-testid="dashboard-mockup">
@@ -54,8 +57,8 @@ export default function DashboardMockup() {
 
           {/* Main panel */}
           <div className="flex-1 p-5">
-            <div className="text-white font-bold text-sm">Welcome back, Founder! 👋</div>
-            <div className="text-white/40 text-[10px] mt-0.5 mb-4">Here&apos;s your startup intelligence for today.</div>
+            <div className="text-white font-bold text-sm">{isHack ? "⚡ Hackathon Sprint · T-47:23:08" : "Welcome back, Founder! 👋"}</div>
+            <div className="text-white/40 text-[10px] mt-0.5 mb-4">{isHack ? "48-hour build clock running. Here's your kill plan." : "Here's your startup intelligence for today."}</div>
 
             {/* Center graph */}
             <div className="relative h-[280px] flex items-center justify-center">
@@ -77,8 +80,9 @@ export default function DashboardMockup() {
               </svg>
 
               {/* center P */}
-              <div className="relative h-16 w-16 rounded-full bg-gradient-to-br from-violet to-violet/40 grid place-items-center shadow-[0_0_40px_rgba(109,93,251,0.7)]">
-                <div className="absolute inset-0 rounded-full bg-violet/30 blur-xl animate-pulse-glow" />
+              <div className={`relative h-16 w-16 rounded-full bg-gradient-to-br ${accentBg} grid place-items-center`}
+                style={{ boxShadow: `0 0 40px ${accent}` }}>
+                <div className="absolute inset-0 rounded-full blur-xl animate-pulse-glow" style={{ background: `${accent}55` }} />
                 <span className="relative text-white font-bold text-xl">P</span>
               </div>
 
