@@ -18,7 +18,7 @@ module.exports = {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
-        void: "#070707",
+        void: "#070914",
         surface1: "#0F1117",
         surface2: "#13151A",
         violet: {
@@ -29,6 +29,16 @@ module.exports = {
           DEFAULT: "#00C2FF",
           glow: "rgba(0, 194, 255, 0.35)",
         },
+        lime: {
+          DEFAULT: "#D9FF50",
+          deep: "#B8E03A",
+        },
+        hotpink: {
+          DEFAULT: "#FF3D7A",
+          deep: "#E91E63",
+        },
+        blueblob: "#1A3FAA",
+        purpleblob: "#7D3CFA",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
